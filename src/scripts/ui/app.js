@@ -1129,8 +1129,10 @@ const initApp = async () => {
   const getPersonaScopeKey = personaId => {
     const settings = appSettings.get();
     if (settings.personaBindContacts === false) return '';
-    const raw = personaId || personaStore.getActive?.()?.id || 'default';
-    return normalizeScopeId(raw);
+    const activeUser = userStore.getActive?.() || {};
+    const userId = normalizeScopeId(activeUser.id || 'default');
+    const personaRaw = personaId || personaStore.getActive?.()?.id || 'default';
+    return userId + '_' + normalizeScopeId(personaRaw);
   };
   const customBundleExporter = new CustomBundleExporter({
     personaStore,
@@ -1978,6 +1980,7 @@ const initApp = async () => {
     const ok = await userStore.setActive(target.id);
     if (!ok) return false;
     syncUserPersonaUI(chatStore.getCurrent());
+    await applyPersonaScope({ force: true });
     refreshChatAndContacts();
     return true;
   };
